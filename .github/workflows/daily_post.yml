@@ -1,0 +1,31 @@
+name: The Loyal Paw Daily Post
+
+on:
+  schedule:
+    # 13:30 UTC ≈ 8:30 AM US Eastern / 6:30 PM India (adjust to your target audience's evening)
+    - cron: '30 13 * * *'
+  workflow_dispatch:   # lets you also run it manually, with one tap, from the GitHub mobile app
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install pillow requests
+
+      - name: Build and publish today's post
+        run: python facebook_ai_content_system.py
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          PRODUCT_LINK: ${{ secrets.PRODUCT_LINK }}
